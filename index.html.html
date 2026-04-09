@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Ninja Fitness - 40 Aparelhos + 30 Refeições</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0,1" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; transition: all 0.3s ease; }
+
+:root {
+    --bg-primary: #0a0f1a;
+    --bg-secondary: #0b1120;
+    --bg-card: #1e293b;
+    --bg-header: linear-gradient(135deg, #0f212e 0%, #0a1722 100%);
+    --text-primary: #ffffff;
+    --text-secondary: #cbd5e1;
+    --border-color: #2d3a4e;
+    --accent: #ff9f2e;
+    --accent-hover: #ffb347;
+    --accent-green: #22c55e;
+    --input-bg: #0a0f1f;
+    --shadow: rgba(0,0,0,0.5);
+}
+
+body.light-theme {
+    --bg-primary: #f0f2f5;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-header: linear-gradient(135deg, #e8ecef 0%, #dce1e6 100%);
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --border-color: #cbd5e1;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --accent-green: #16a34a;
+    --input-bg: #f8fafc;
+    --shadow: rgba(0,0,0,0.1);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    min-height: 100vh;
+    padding: 16px;
+    color: var(--text-primary);
+}
+
+.onboarding-container, .app-container {
+    max-width: 600px;
+    margin: auto;
+    background: var(--bg-secondary);
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px var(--shadow);
+}
+.onboarding-header, .header {
+    background: var(--bg-header);
+    padding: 20px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+}
+.onboarding-header h1, .header h1 {
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.user-name, .clock { background: rgba(0,0,0,0.3); padding: 6px 14px; border-radius: 60px; font-size: 0.8rem; }
+.points-card { background: linear-gradient(135deg, var(--accent), var(--accent-hover)); border-radius: 60px; padding: 6px 16px; display: inline-block; }
+.points-card span { color: #0a0f1a; font-weight: 800; }
+.motivational-quote { background: rgba(0,0,0,0.2); border-radius: 60px; padding: 8px 16px; margin-top: 8px; text-align: center; font-size: 0.7rem; }
+.tabs { display: flex; background: var(--bg-secondary); padding: 8px 12px; gap: 6px; overflow-x: auto; }
+.tab-btn { padding: 8px 12px; background: var(--bg-card); border: none; border-radius: 60px; color: var(--text-secondary); font-weight: 600; font-size: 0.65rem; cursor: pointer; white-space: nowrap; }
+.tab-btn.active { background: linear-gradient(95deg, var(--accent), var(--accent-hover)); color: #0a0f1a; }
+.tab { display: none; padding: 16px; animation: fadeIn 0.3s; }
+.tab.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.card { background: var(--bg-card); border-radius: 20px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border-color); transition: transform 0.2s; }
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card h3 { color: var(--accent); font-size: 1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.mood-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.mood-option { flex: 1; background: var(--bg-secondary); border: 2px solid var(--border-color); padding: 8px 4px; border-radius: 60px; text-align: center; font-weight: 700; cursor: pointer; font-size: 0.8rem; color: var(--text-primary); }
+.mood-option.selected { background: var(--accent); color: #0a0f1a; border-color: var(--accent); }
+.progress-bar-bg { background: var(--border-color); border-radius: 60px; height: 8px; overflow: hidden; margin-bottom: 8px; }
+.progress-fill-level { background: linear-gradient(90deg, var(--accent), var(--accent-hover)); width: 0%; height: 100%; }
+.timer-display { font-size: 1.8rem; text-align: center; font-family: monospace; background: var(--bg-secondary); padding: 12px; border-radius: 60px; margin-bottom: 8px; color: var(--accent); }
+.chat-area { background: var(--bg-secondary); border-radius: 16px; padding: 12px; max-height: 350px; overflow-y: auto; margin-bottom: 12px; }
+.chat-message { padding: 10px 14px; border-radius: 20px; margin-bottom: 10px; max-width: 85%; word-break: break-word; }
+.user-msg { background: var(--accent); color: #0a0f1a; margin-left: auto; }
+.bot-msg { background: var(--bg-card); border-left: 3px solid var(--accent); color: var(--text-primary); }
+.alert-banner { background: linear-gradient(95deg, #ff6b6b, #ff4757); border-radius: 16px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+.alert-banner.hidden { display: none; }
+.skin-toggle-container { display: flex; justify-content: center; padding: 16px; border-top: 1px solid var(--border-color); }
+.skin-toggle-btn { background: var(--accent); border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; color: #0a0f1a; }
+button { background: linear-gradient(95deg, var(--accent), var(--accent-hover)); border: none; padding: 10px 16px; border-radius: 60px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; color: #0a0f1a; }
+input, select { background: var(--input-bg); border: 1.5px solid var(--border-color); border-radius: 60px; padding: 10px 14px; color: var(--text-primary); width: 100%; margin-bottom: 10px; }
+.water-control { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
+.water-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #0a0f1a; font-size: 1.2rem; margin: 0; }
+.food-result, .diet-card, .meal-suggestion { background: var(--bg-secondary); border-radius: 16px; padding: 12px; margin-top: 12px; border-left: 3px solid var(--accent); }
+.equipment-card { background: var(--bg-card); border-radius: 20px; margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border-color); transition: all 0.2s; }
+.equipment-card:hover { border-color: var(--accent); transform: translateX(4px); }
+.equipment-info { padding: 16px; }
+.equipment-name { font-size: 1.1rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.equipment-muscles { font-size: 0.7rem; color: var(--accent-green); background: var(--accent-green)20; display: inline-block; padding: 4px 12px; border-radius: 60px; margin-bottom: 10px; }
+.equipment-desc { font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); margin-bottom: 12px; }
+.equipment-tip { background: var(--accent)10; padding: 10px; border-radius: 12px; border-left: 3px solid var(--accent); font-size: 0.75rem; color: var(--accent); }
+.player-controls { display: flex; justify-content: center; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+.player-btn { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: #0a0f1a; font-size: 1.2rem; margin: 0; }
+.current-track { text-align: center; margin-top: 8px; font-size: 0.8rem; color: var(--accent); }
+.footer { text-align: center; padding: 12px; font-size: 0.65rem; color: var(--text-secondary); }
+.typing-indicator { display: flex; gap: 4px; padding: 8px 12px; background: var(--bg-card); border-radius: 20px; width: fit-content; margin-bottom: 8px; }
+.typing-indicator span { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: typing 1.4s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboardingScreen" class="onboarding-container">
+    <div class="onboarding-header"><h1>🥷 NINJA FITNESS</h1><p>Antes de começar, queremos te conhecer melhor!</p></div>
+    <div class="progress-bar"><div id="onboardingProgress" class="progress-fill-level" style="width:0%"></div></div>
+    <div class="form-container" id="onboardingForm"></div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="appContainer" class="app-container" style="display:none;">
+    <div class="header">
+        <div class="header-row">
+            <h1>🥷 NINJA FITNESS</h1>
+            <div class="clock" id="clock">--:--</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div class="user-name" id="userNameDisplay">🥷 Carregando...</div>
+            <div class="points-card"><span id="pointsDisplay">0</span> pts</div>
+        </div>
+        <div class="motivational-quote" id="motivationalQuote">✨ "A jornada começa com um único passo" ✨</div>
+    </div>
+
+    <div id="alertBanner" class="alert-banner hidden"><span>⚠️</span><span id="alertMessage"></span><button id="closeAlertBtn" style="background:transparent; color:white; width:auto;">✕</button></div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('home')">🏠 Início</button>
+        <button class="tab-btn" onclick="openTab('treino')">💪 Treinos</button>
+        <button class="tab-btn" onclick="openTab('aparelhos')">🏋️ Aparelhos (40)</button>
+        <button class="tab-btn" onclick="openTab('nutricao')">🍎 Nutrição IA</button>
+        <button class="tab-btn" onclick="openTab('desafios')">🔥 Desafios</button>
+        <button class="tab-btn" onclick="openTab('personal')">🤖 Personal IA</button>
+        <button class="tab-btn" onclick="openTab('perfil')">👤 Perfil</button>
+    </div>
+
+    <!-- HOME -->
+    <div id="home" class="tab active">
+        <div class="card"><h3>😊 Humor do Dia</h3>
+            <div class="mood-grid" id="moodContainer">
+                <div class="mood-option" data-mood="triste">😔 Triste (0.8x)</div>
+                <div class="mood-option" data-mood="neutro">😐 +/- (1x)</div>
+                <div class="mood-option" data-mood="alegre">😊 Alegre (1.2x)</div>
+                <div class="mood-option" data-mood="ninja">🥷 Ninja (1.4x)</div>
+                <div class="mood-option" data-mood="super">⚡ Super Ninja (1.7x)</div>
+            </div>
+            <div id="moodMessage" style="text-align:center; font-size:0.7rem;">🎯 Selecione seu humor</div>
+        </div>
+        
+        <div class="card">
+            <h3>🎵 Música para Malhar (10 músicas)</h3>
+            <div class="player-controls">
+                <button id="playWorkoutBtn" class="player-btn">▶️</button>
+                <button id="pauseWorkoutBtn" class="player-btn">⏸️</button>
+                <button id="stopWorkoutBtn" class="player-btn">⏹️</button>
+                <button id="nextTrackBtn" class="player-btn">⏭️</button>
+                <button id="prevTrackBtn" class="player-btn">⏮️</button>
+            </div>
+            <div id="currentTrackDisplay" class="current-track">Nenhuma música tocando</div>
+        </div>
+        
+        <div class="card"><h3>📈 Progresso Diário</h3><div class="progress-bar-bg"><div id="dailyProgress" class="progress-fill-level"></div></div><p id="dailyPercent" style="text-align:center;">0%</p></div>
+        <div class="card"><h3>🏆 Nível</h3><div style="font-size:1.3rem; font-weight:800; text-align:center;" id="levelName">🌱 Iniciante</div><div class="progress-bar-bg"><div id="levelProgress" class="progress-fill-level"></div></div></div>
+        <div class="card"><h3>🔥 Sequência</h3><p style="font-size:1.3rem; font-weight:800; text-align:center;" id="streakDisplay">0 dias</p></div>
+    </div>
+
+    <!-- TREINO -->
+    <div id="treino" class="tab">
+        <div class="card"><h3>🏋️ Treino Personalizado</h3>
+            <select id="musculo"><option>Peito</option><option>Costas</option><option>Pernas</option><option>Ombro</option><option>Bíceps</option><option>Tríceps</option></select>
+            <button onclick="iniciarTreino()">🚀 INICIAR TREINO</button>
+            <div id="exercicioDisplay" style="display:none; margin-top:12px; background:var(--bg-secondary); border-radius:16px; padding:12px;">
+                <div id="exercicioNome" style="color:var(--accent); font-weight:800;"></div>
+                <div id="exercicioDescricao" style="margin-top:8px; font-size:0.8rem;"></div>
+                <div id="exercicioDica" style="margin-top:8px; font-size:0.75rem; background:var(--bg-primary); padding:8px; border-radius:12px;"></div>
+            </div>
+        </div>
+        <div class="card"><h3>⏱️ Cronômetro</h3><div class="timer-display" id="timerDisplay">00:00</div><div style="display:flex; gap:8px;"><button onclick="startTimer()">▶️</button><button onclick="stopTimer()">⏹️</button><button onclick="resetTimer()">🔄</button></div></div>
+    </div>
+
+    <!-- APARELHOS - 40 EQUIPAMENTOS -->
+    <div id="aparelhos" class="tab">
+        <div class="card">
+            <h3>🏋️ Guia de Aparelhos (40 equipamentos)</h3>
+            <p style="font-size:0.75rem; margin-bottom:12px;">Conheça os principais equipamentos da academia, músculos trabalhados e dicas de execução.</p>
+            <div id="equipamentosContainer"></div>
+        </div>
+    </div>
+
+    <!-- NUTRIÇÃO IA - COM 10 OPÇÕES PARA CADA REFEIÇÃO -->
+    <div id="nutricao" class="tab">
+        <div class="card"><h3>📸 IA - Calorias</h3><input type="text" id="foodName" placeholder="Digite o alimento"><button onclick="calcularCaloriasIA()">🔍 CALCULAR</button><div id="calorieResult" class="food-result" style="display:none;"></div></div>
+        <div class="card"><h3>🍛 IA - Refeições (10 opções cada)</h3>
+            <select id="mealType">
+                <option value="cafe">Café da Manhã</option>
+                <option value="almoco">Almoço</option>
+                <option value="janta">Jantar</option>
+            </select>
+            <button onclick="sugerirRefeicaoIA()">🥗 GERAR SUGESTÃO</button>
+            <div id="mealSuggestion" class="meal-suggestion" style="display:none;"></div>
+        </div>
+        <div class="card"><h3>💪 IA - Dieta</h3><select id="dietGoal"><option value="bulking">BULKING</option><option value="cutting">CUTTING</option><option value="manutencao">MANUTENÇÃO</option></select><button onclick="gerarDietaIA()">📋 GERAR</button><div id="dietPlan" class="diet-card" style="display:none;"></div></div>
+        <div class="card"><h3>💧 Água</h3><div class="water-control"><button class="water-btn" onclick="alterarAgua(-1)">-</button><span id="waterAmount">0</span><button class="water-btn" onclick="alterarAgua(1)">+</button></div><div class="progress-bar-bg"><div id="waterFill" class="progress-fill-level"></div></div><p>Meta: 8 copos/dia</p></div>
+    </div>
+
+    <!-- DESAFIOS -->
+    <div id="desafios" class="tab">
+        <div class="card"><h3>🔥 7 Dias Seco</h3><div class="progress-bar-bg"><div id="desafioSecoProgress" class="progress-fill-level"></div></div><button onclick="marcarDiaSeco()">✅ MARCAR</button><p id="desafioSecoStatus">0/7</p></div>
+        <div class="card"><h3>🏋️ Ganho de Massa</h3><div class="progress-bar-bg"><div id="desafioMassaProgress" class="progress-fill-level"></div></div><button onclick="marcarDiaMassa()">✅ MARCAR</button><p id="desafioMassaStatus">0/7</p></div>
+    </div>
+
+    <!-- PERSONAL IA -->
+    <div id="personal" class="tab">
+        <div class="card">
+            <h3>🤖 Personal Trainer IA - Especialista</h3>
+            <div class="chat-area" id="chatArea">
+                <div class="chat-message bot-msg">🤝 Olá! Sou seu Personal Trainer IA. Posso ajudar com treino, nutrição, motivação e aparelhos!</div>
+            </div>
+            <div style="display:flex; gap:8px;"><input type="text" id="chatInput" placeholder="Digite sua pergunta..."><button onclick="enviarChatIA()" style="width:auto;">Enviar</button></div>
+        </div>
+        <div class="card"><h3>📊 Progresso</h3><p>🏆 Pontos: <span id="chatPontos">0</span></p><p>🥷 Nível: <span id="chatNivel">Iniciante</span></p><p>💪 Treinos: <span id="chatTreinos">0</span></p><p>💧 Água: <span id="chatAgua">0</span>/8</p></div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="perfil" class="tab">
+        <div class="card"><h3>👤 Dados</h3><input type="text" id="profileName" placeholder="Nome"><input type="number" id="profilePeso" placeholder="Peso (kg)"><input type="number" id="profileAltura" placeholder="Altura (cm)"><button onclick="salvarPerfil()">💾 SALVAR</button><div id="imcDisplay" style="margin-top:12px;"></div></div>
+        <div class="card"><h3>📊 Evolução</h3><canvas id="evolutionChart" height="150"></canvas></div>
+    </div>
+
+    <div class="skin-toggle-container"><button id="skinToggleBtn" class="skin-toggle-btn">🌙</button></div>
+    <div class="footer">Ninja Fitness • 40 Aparelhos • 30 Refeições IA</div>
+</div>
+
+<script>
+// ======================== 10 MÚSICAS ========================
+const workoutTracks = [
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3"
+];
+let workoutAudio = null, currentTrackIndex = 0;
+function playWorkoutMusic() { if(workoutAudio) workoutAudio.pause(); workoutAudio = new Audio(workoutTracks[currentTrackIndex]); workoutAudio.loop = true; workoutAudio.play(); document.getElementById("currentTrackDisplay").innerHTML = `🎵 Faixa ${currentTrackIndex+1}/10`; }
+function pauseWorkoutMusic() { if(workoutAudio) workoutAudio.pause(); }
+function stopWorkoutMusic() { if(workoutAudio) { workoutAudio.pause(); workoutAudio.currentTime = 0; } }
+function nextTrack() { currentTrackIndex = (currentTrackIndex + 1) % workoutTracks.length; playWorkoutMusic(); }
+function prevTrack() { currentTrackIndex = (currentTrackIndex - 1 + workoutTracks.length) % workoutTracks.length; playWorkoutMusic(); }
+document.getElementById("playWorkoutBtn")?.addEventListener("click", playWorkoutMusic);
+document.getElementById("pauseWorkoutBtn")?.addEventListener("click", pauseWorkoutMusic);
+document.getElementById("stopWorkoutBtn")?.addEventListener("click", stopWorkoutMusic);
+document.getElementById("nextTrackBtn")?.addEventListener("click", nextTrack);
+document.getElementById("prevTrackBtn")?.addEventListener("click", prevTrack);
+
+// ======================== 40 APARELHOS DE ACADEMIA ========================
+const equipamentos = [
+    { nome: "Supino Reto", musculos: "Peitoral, Tríceps, Ombro", descricao: "Deite no banco com pés firmes. Desça a barra até tocar o peito e suba com força.", dica: "Mantenha os cotovelos em 45 graus. Inspire na descida, expire na subida." },
+    { nome: "Leg Press 45°", musculos: "Quadríceps, Glúteos, Posterior", descricao: "Sente com as costas apoiadas. Pés na plataforma na largura dos ombros. Empurre sem travar os joelhos.", dica: "Mantenha os calcanhares apoiados. Controle a descida." },
+    { nome: "Puxada Frontal", musculos: "Costas, Bíceps, Antebraço", descricao: "Sente na máquina. Segure a barra aberta. Puxe até a altura do peito contraindo as escápulas.", dica: "Não balance o corpo. Puxe com os cotovelos." },
+    { nome: "Cadeira Extensora", musculos: "Quadríceps", descricao: "Sente-se com as costas apoiadas. Apoie os tornozelos atrás dos rolos. Estenda as pernas completamente.", dica: "Faça o movimento lento e controlado." },
+    { nome: "Mesa Flexora", musculos: "Posterior de coxa", descricao: "Deite de bruços na máquina. Apoie os calcanhares nos rolos. Flexione as pernas em direção aos glúteos.", dica: "Mantenha o quadril colado no banco." },
+    { nome: "Cross Over", musculos: "Peitoral, Ombro", descricao: "Fique em pé no centro. Segure as alças. Cruze as mãos à frente do corpo, contraindo o peito.", dica: "Mantenha os cotovelos levemente flexionados." },
+    { nome: "Remada Baixa", musculos: "Costas, Bíceps", descricao: "Sente no banco com os pés apoiados. Puxe a barra em direção ao abdômen, apertando as escápulas.", dica: "Mantenha a coluna reta. Não arredonde as costas." },
+    { nome: "Desenvolvimento Máquina", musculos: "Ombro, Tríceps", descricao: "Sente-se com as costas retas. Empurre os braços para cima sem travar os cotovelos.", dica: "Mantenha o abdômen contraído." },
+    { nome: "Rosca Scott", musculos: "Bíceps", descricao: "Apoie os braços no banco Scott. Flexione os braços levando o peso aos ombros.", dica: "Mantenha os cotovelos fixos no apoio." },
+    { nome: "Tríceps Polia", musculos: "Tríceps", descricao: "Em pé, segure a corda. Mantenha os cotovelos fixos. Empurre para baixo estendendo os braços.", dica: "Não use as costas. Apenas os braços devem se mover." },
+    { nome: "Peck Deck", musculos: "Peitoral", descricao: "Sente-se na máquina. Apoie os antebraços. Junte os braços à frente, contraindo o peito.", dica: "Mantenha uma leve flexão nos cotovelos." },
+    { nome: "Panturrilha em Pé", musculos: "Panturrilha", descricao: "Fique em pé na máquina. Suba na ponta dos pés o máximo possível. Desça lentamente.", dica: "Faça o movimento completo: suba até o limite e desça até alongar." },
+    { nome: "Voador Inverso", musculos: "Posterior de ombro, Costas", descricao: "Sente de frente para a máquina. Afaste os braços para trás, contraindo as escapulas.", dica: "Mantenha os cotovelos levemente flexionados." },
+    { nome: "Cadeira Adutora", musculos: "Adutores", descricao: "Sente-se na máquina. Apoie as pernas nas almofadas. Feche as pernas contraindo a parte interna.", dica: "Controle o movimento. Não use impulso." },
+    { nome: "Cadeira Abdutora", musculos: "Glúteos", descricao: "Sente-se na máquina. Apoie as pernas nas almofadas. Abra as pernas contraindo os glúteos.", dica: "Mantenha o tronco estável." },
+    { nome: "Smith Machine", musculos: "Vários", descricao: "Máquina guiada para agachamento, supino e desenvolvimento.", dica: "Ótima para aprender a execução correta." },
+    { nome: "Cabo Cruzado", musculos: "Peito, Ombros, Costas", descricao: "Máquina de cabos versátil para diversos exercícios.", dica: "Ajuste a altura dos cabos conforme o exercício." },
+    { nome: "Glúteo Quatro Apoios", musculos: "Glúteos", descricao: "Máquina específica para glúteos. Apoie o joelho e empurre a almofada para trás.", dica: "Mantenha a coluna reta." },
+    { nome: "Remada Articulada", musculos: "Costas", descricao: "Máquina articulada para remada. Trabalha a espessura das costas.", dica: "Contraia as escápulas no final do movimento." },
+    { nome: "Extensão Lombar", musculos: "Lombar, Glúteos", descricao: "Banco romano para lombar. Flexione o tronco e suba contraindo a lombar.", dica: "Não hiperextenda a coluna." },
+    { nome: "Hack Machine", musculos: "Quadríceps", descricao: "Máquina de agachamento guiado. Excelente para isolar as pernas.", dica: "Ajuste o apoio dos ombros. Mantenha as costas retas." },
+    { nome: "Chest Press", musculos: "Peitoral", descricao: "Máquina de supino articulado. Bom para iniciantes.", dica: "Aperte o peito no final do movimento." },
+    { nome: "Shoulder Press", musculos: "Ombro", descricao: "Máquina de desenvolvimento de ombro. Isola o deltoide.", dica: "Mantenha a coluna reta." },
+    { nome: "Lat Pulldown", musculos: "Costas", descricao: "Variação da puxada frontal. Excelente para largura das costas.", dica: "Puxe até o peito. Contraia as escápulas." },
+    { nome: "Seated Row", musculos: "Costas", descricao: "Remada sentada. Trabalha a espessura das costas.", dica: "Mantenha a coluna reta. Puxe até o abdômen." },
+    { nome: "T-Bar Row", musculos: "Costas", descricao: "Remada com barra T. Excelente para espessura das costas.", dica: "Mantenha a coluna reta. Puxe com os cotovelos." },
+    { nome: "Dip Machine", musculos: "Tríceps, Peitoral", descricao: "Máquina de paralelas assistida. Ótima para tríceps.", dica: "Mantenha os cotovelos próximos ao corpo." },
+    { nome: "Preacher Curl", musculos: "Bíceps", descricao: "Rosca Scott com máquina. Isola o bíceps perfeitamente.", dica: "Mantenha os braços apoiados." },
+    { nome: "Triceps Pushdown", musculos: "Tríceps", descricao: "Polia para tríceps com barra. Excelente para isolamento.", dica: "Cotovelos fixos ao lado do corpo." },
+    { nome: "Face Pull", musculos: "Posterior de ombro", descricao: "Exercício de cabo para saúde dos ombros e postura.", dica: "Puxe em direção ao rosto. Gire as mãos no final." },
+    { nome: "GHD", musculos: "Posterior, Glúteos", descricao: "Máquina avançada para posterior e lombar.", dica: "Mantenha o corpo reto." },
+    { nome: "Back Extension", musculos: "Lombar", descricao: "Máquina para fortalecimento da lombar.", dica: "Não hiperextenda a coluna." },
+    { nome: "Calf Raise", musculos: "Panturrilha", descricao: "Máquina específica para panturrilha sentada.", dica: "Faça o movimento completo." },
+    { nome: "Ab Crunch", musculos: "Abdômen", descricao: "Máquina para abdominal com peso.", dica: "Contraia o abdômen no final." },
+    { nome: "Torso Rotation", musculos: "Oblíquos", descricao: "Máquina para rotação de tronco.", dica: "Gire controladamente." },
+    { nome: "Lat Pulldown Close", musculos: "Costas", descricao: "Puxada com pegada fechada para ênfase na parte baixa das costas.", dica: "Puxe até o peito." },
+    { nome: "Rowing Machine", musculos: "Costas, Bíceps", descricao: "Máquina de remo para cardio e força.", dica: "Mantenha a postura ereta." },
+    { nome: "Elliptical", musculos: "Cardio", descricao: "Eliptico para aquecimento e cardio.", dica: "Mantenha a postura ereta." },
+    { nome: "Stairmaster", musculos: "Pernas, Cardio", descricao: "Escada para cardio intenso.", dica: "Não se apoie nos corrimãos." },
+    { nome: "Spin Bike", musculos: "Pernas, Cardio", descricao: "Bicicleta ergométrica para cardio.", dica: "Ajuste o selim na altura do quadril." },
+    { nome: "Treadmill", musculos: "Cardio", descricao: "Esteira para corrida e caminhada.", dica: "Use tênis adequado." }
+];
+
+function carregarEquipamentos() {
+    const container = document.getElementById("equipamentosContainer");
+    if(!container) return;
+    container.innerHTML = "";
+    equipamentos.forEach(equip => {
+        container.innerHTML += `
+            <div class="equipment-card">
+                <div class="equipment-info">
+                    <div class="equipment-name">🏋️ ${equip.nome}</div>
+                    <div class="equipment-muscles">🎯 ${equip.musculos}</div>
+                    <div class="equipment-desc">📝 ${equip.descricao}</div>
+                    <div class="equipment-tip">💡 ${equip.dica}</div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+// ======================== IA NUTRIÇÃO - 10 OPÇÕES PARA CADA REFEIÇÃO ========================
+const refeicoesDB = {
+    cafe: [
+        "🥣 Café 1: 2 ovos mexidos + 1 fatia de pão integral + 1 banana",
+        "☕ Café 2: Omelete de claras + aveia com frutas + café",
+        "🥛 Café 3: Vitamina de banana com whey + 2 torradas",
+        "🍳 Café 4: 3 ovos + tapioca com queijo branco",
+        "🥞 Café 5: Panqueca de banana com aveia e mel",
+        "🥑 Café 6: Abacate com granola + mel + 2 ovos",
+        "🍚 Café 7: Crepioca com frango desfiado + queijo",
+        "🥣 Café 8: Iogurte grego + granola + morangos",
+        "🍌 Café 9: Smoothie de frutas + whey + aveia",
+        "🥚 Café 10: Ovos pochê + abacate + torrada integral"
+    ],
+    almoco: [
+        "🍗 Almoço 1: 150g frango grelhado + arroz integral + brócolis",
+        "🥩 Almoço 2: Bife grelhado + purê de batata doce + salada",
+        "🐟 Almoço 3: Salmão grelhado + quinoa + legumes no vapor",
+        "🍲 Almoço 4: Frango desfiado com legumes + arroz",
+        "🥙 Almoço 5: Wrap de frango com cream cheese e rúcula",
+        "🍛 Almoço 6: Curry de grão de bico + arroz integral",
+        "🥩 Almoço 7: Carne moída com macarrão integral + molho",
+        "🐟 Almoço 8: Atum grelhado + batata doce + salada",
+        "🍗 Almoço 9: Sobrecoxa de frango assada + legumes",
+        "🥘 Almoço 10: Moqueca de peixe com arroz e farofa"
+    ],
+    janta: [
+        "🥗 Janta 1: Salmão grelhado + batata doce + salada verde",
+        "🍲 Janta 2: Sopa de legumes com frango desfiado",
+        "🥙 Janta 3: Wrap de frango com cream cheese e rúcula",
+        "🍳 Janta 4: Omelete com legumes + queijo branco",
+        "🐟 Janta 5: Atum com salada e azeite",
+        "🍗 Janta 6: Frango grelhado + quinoa + legumes",
+        "🥩 Janta 7: Bife magro + purê de couve-flor",
+        "🐟 Janta 8: Tilápia grelhada + arroz integral",
+        "🥗 Janta 9: Salada de folhas + frango desfiado + castanhas",
+        "🍲 Janta 10: Creme de abóbora com gengibre + proteína"
+    ]
+};
+
+function sugerirRefeicaoIA() {
+    let tipo = document.getElementById("mealType").value;
+    let lista = refeicoesDB[tipo];
+    let resposta = lista[Math.floor(Math.random() * lista.length)];
+    document.getElementById("mealSuggestion").style.display = "block";
+    document.getElementById("mealSuggestion").innerHTML = `🍽️ ${resposta}`;
+}
+
+function calcularCaloriasIA() {
+    let alimento = document.getElementById("foodName").value.toLowerCase();
+    let calorias = { arroz:130, frango:165, pizza:285, ovo:75, batata:87, salada:25, carne:250, peixe:180 }[alimento] || 100;
+    document.getElementById("calorieResult").style.display = "block";
+    document.getElementById("calorieResult").innerHTML = `🍽️ ${alimento.toUpperCase()}: aproximadamente ${calorias} calorias/100g`;
+}
+
+function gerarDietaIA() {
+    let obj = document.getElementById("dietGoal").value;
+    let dietas = { 
+        bulking: "🍗 BULKING: +500 calorias<br>• Café: 4 ovos + aveia<br>• Almoço: 200g frango + arroz<br>• Janta: 200g carne + batata doce", 
+        cutting: "🔥 CUTTING: -500 calorias<br>• Café: 2 ovos + whey<br>• Almoço: 150g frango + salada<br>• Janta: Peixe + legumes",
+        manutencao: "⚖️ MANUTENÇÃO: Dieta equilibrada<br>• Café: 3 ovos + fruta<br>• Almoço: 180g proteína + carboidrato<br>• Janta: Sopa + proteína magra"
+    };
+    document.getElementById("dietPlan").style.display = "block";
+    document.getElementById("dietPlan").innerHTML = `📋 ${dietas[obj]}`;
+}
+
+// ======================== PERSONAL IA ========================
+let conversaContexto = [];
+
+function mostrarDigitando() {
+    const area = document.getElementById("chatArea");
+    const indicator = document.createElement("div");
+    indicator.className = "typing-indicator";
+    indicator.id = "typingIndicator";
+    indicator.innerHTML = "<span></span><span></span><span></span>";
+    area.appendChild(indicator);
+    area.scrollTop = area.scrollHeight;
+}
+
+function removerDigitando() {
+    const indicator = document.getElementById("typingIndicator");
+    if(indicator) indicator.remove();
+}
+
+function enviarChatIA() {
+    let input = document.getElementById("chatInput");
+    let msg = input.value.trim().toLowerCase();
+    if(!msg) return;
+    
+    let area = document.getElementById("chatArea");
+    area.innerHTML += `<div class="chat-message user-msg">👤 ${input.value}</div>`;
+    input.value = "";
+    area.scrollTop = area.scrollHeight;
+    
+    mostrarDigitando();
+    
+    setTimeout(() => {
+        removerDigitando();
+        let resposta = "";
+        if(msg.includes("supino")) resposta = "💪 SUPINO: Cotovelos em 45°, pés firmes, inspire na descida e expire na subida.";
+        else if(msg.includes("agachamento")) resposta = "🦵 AGACHAMENTO: Joelhos alinhados com os pés, peito erguido, desça como se fosse sentar.";
+        else if(msg.includes("dieta")) resposta = "🍎 Priorize proteínas magras, carboidratos complexos e gorduras boas. Beba água!";
+        else if(msg.includes("motivação")) resposta = "🔥 Você é mais forte do que imagina! Cada treino te aproxima do seu objetivo!";
+        else resposta = "🥷 Posso ajudar com treino, dieta, aparelhos e motivação! Qual sua dúvida?";
+        
+        area.innerHTML += `<div class="chat-message bot-msg">🤖 ${resposta}</div>`;
+        area.scrollTop = area.scrollHeight;
+    }, 500);
+}
+
+// ======================== EXERCÍCIOS ========================
+const exercicios = {
+    Peito: [{ nome: "Supino Reto", como: "1. Deite no banco\n2. Segure a barra\n3. Desça até o peito\n4. Suba com força", dica: "Cotovelos em 45°" }],
+    Costas: [{ nome: "Puxada Frontal", como: "1. Sente na máquina\n2. Puxe a barra\n3. Contraia as escapulas", dica: "Não balance" }],
+    Pernas: [{ nome: "Agachamento", como: "1. Pés nos ombros\n2. Desça sentando\n3. Suba com calcanhares", dica: "Peito erguido" }],
+    Ombro: [{ nome: "Desenvolvimento", como: "1. Halteres nos ombros\n2. Empurre para cima", dica: "Abdômen contraído" }],
+    Bíceps: [{ nome: "Rosca Direta", como: "1. Cotovelos no corpo\n2. Flexione", dica: "Não balance" }],
+    Tríceps: [{ nome: "Tríceps Polia", como: "1. Segure a corda\n2. Empurre para baixo", dica: "Cotovelos fixos" }]
+};
+
+let pontos = 0, treinos = 0, streak = 0, agua = 0, ultimoTreino = Date.now();
+let currentMood = null, userName = "";
+let timerInterval = null, timerSeconds = 0;
+let desafioSeco = 0, desafioMassa = 0;
+let pesoHistory = [80, 78, 76, 74];
+let chart = null;
+
+function getMoodBonus() { const b = { triste:0.8, neutro:1, alegre:1.2, ninja:1.4, super:1.7 }; return b[currentMood] || 1; }
+
+function atualizarDisplay() {
+    document.getElementById("pointsDisplay").innerText = pontos;
+    document.getElementById("chatPontos").innerText = pontos;
+    document.getElementById("chatTreinos").innerText = treinos;
+    document.getElementById("streakDisplay").innerHTML = `🔥 ${streak} dias`;
+    document.getElementById("waterAmount").innerText = agua;
+    document.getElementById("waterFill").style.width = (agua/8)*100 + "%";
+    document.getElementById("chatAgua").innerText = agua;
+    let nivel = pontos < 100 ? "🌱 Iniciante" : pontos < 300 ? "⚔️ Guerreiro" : pontos < 600 ? "🥷 Ninja" : "👑 Lenda";
+    document.getElementById("levelName").innerHTML = nivel;
+    document.getElementById("chatNivel").innerHTML = nivel;
+    document.getElementById("levelProgress").style.width = Math.min(100, (pontos % 100)) + "%";
+    let progDiario = Math.min(100, ((treinos % 5) * 20) + (agua >= 8 ? 20 : 0));
+    document.getElementById("dailyProgress").style.width = progDiario + "%";
+    document.getElementById("dailyPercent").innerHTML = progDiario + "%";
+    if(userName) document.getElementById("userNameDisplay").innerHTML = `🥷 ${userName}`;
+    atualizarGrafico();
+}
+
+function adicionarPontos(amount) { pontos += Math.floor(amount * getMoodBonus()); atualizarDisplay(); salvarDados(); }
+
+function iniciarTreino() {
+    let musculo = document.getElementById("musculo").value;
+    let ex = exercicios[musculo][0];
+    document.getElementById("exercicioDisplay").style.display = "block";
+    document.getElementById("exercicioNome").innerHTML = `🏋️ ${ex.nome}`;
+    document.getElementById("exercicioDescricao").innerHTML = ex.como.replace(/\n/g, '<br>');
+    document.getElementById("exercicioDica").innerHTML = `💡 ${ex.dica}`;
+    adicionarPontos(20);
+    treinos++; ultimoTreino = Date.now();
+    document.getElementById("alertBanner").classList.add("hidden");
+    atualizarDisplay(); salvarDados();
+}
+
+function alterarAgua(delta) { agua = Math.min(8, Math.max(0, agua + delta)); if(agua === 8) adicionarPontos(5); atualizarDisplay(); salvarDados(); }
+
+function marcarDiaSeco() { if(desafioSeco < 7) { desafioSeco++; adicionarPontos(15); document.getElementById("desafioSecoProgress").style.width = (desafioSeco/7)*100 + "%"; document.getElementById("desafioSecoStatus").innerHTML = `${desafioSeco}/7`; } salvarDados(); }
+function marcarDiaMassa() { if(desafioMassa < 7) { desafioMassa++; adicionarPontos(15); document.getElementById("desafioMassaProgress").style.width = (desafioMassa/7)*100 + "%"; document.getElementById("desafioMassaStatus").innerHTML = `${desafioMassa}/7`; } salvarDados(); }
+
+function salvarPerfil() {
+    let nome = document.getElementById("profileName").value;
+    let peso = parseFloat(document.getElementById("profilePeso").value);
+    let altura = parseFloat(document.getElementById("profileAltura").value);
+    if(nome) userName = nome;
+    if(peso && altura) { let imc = peso / ((altura/100)**2); document.getElementById("imcDisplay").innerHTML = `📊 IMC: ${imc.toFixed(1)}`; pesoHistory.push(peso); if(pesoHistory.length>7) pesoHistory.shift(); atualizarGrafico(); }
+    atualizarDisplay(); salvarDados(); alert("Perfil salvo!");
+}
+
+function atualizarGrafico() {
+    let ctx = document.getElementById("evolutionChart").getContext("2d");
+    if(chart) chart.destroy();
+    chart = new Chart(ctx, { type:'line', data:{ labels:pesoHistory.map((_,i)=>`Sem ${i+1}`), datasets:[{ label:'Peso (kg)', data:pesoHistory, borderColor:'var(--accent)', tension:0.3, fill:false }] }, options:{ responsive:true } });
+}
+
+function startTimer() { if(timerInterval) clearInterval(timerInterval); timerInterval = setInterval(() => { timerSeconds++; let m=Math.floor(timerSeconds/60), s=timerSeconds%60; document.getElementById("timerDisplay").innerHTML = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }, 1000); }
+function stopTimer() { if(timerInterval) clearInterval(timerInterval); timerInterval = null; }
+function resetTimer() { if(timerInterval) clearInterval(timerInterval); timerInterval = null; timerSeconds = 0; document.getElementById("timerDisplay").innerHTML = "00:00"; }
+
+function salvarDados() { localStorage.setItem('ninjaPontos', pontos); localStorage.setItem('ninjaTreinos', treinos); localStorage.setItem('ninjaAgua', agua); localStorage.setItem('ninjaStreak', streak); localStorage.setItem('userName', userName); localStorage.setItem('desafioSeco', desafioSeco); localStorage.setItem('desafioMassa', desafioMassa); localStorage.setItem('pesoHistory', JSON.stringify(pesoHistory)); }
+function carregarDados() { 
+    pontos = parseInt(localStorage.getItem('ninjaPontos')) || 0;
+    treinos = parseInt(localStorage.getItem('ninjaTreinos')) || 0;
+    agua = parseInt(localStorage.getItem('ninjaAgua')) || 0;
+    streak = parseInt(localStorage.getItem('ninjaStreak')) || 0;
+    userName = localStorage.getItem('userName') || "";
+    desafioSeco = parseInt(localStorage.getItem('desafioSeco')) || 0;
+    desafioMassa = parseInt(localStorage.getItem('desafioMassa')) || 0;
+    let ph = localStorage.getItem('pesoHistory'); if(ph) pesoHistory = JSON.parse(ph);
+    document.getElementById("desafioSecoProgress").style.width = (desafioSeco/7)*100 + "%";
+    document.getElementById("desafioSecoStatus").innerHTML = `${desafioSeco}/7`;
+    document.getElementById("desafioMassaProgress").style.width = (desafioMassa/7)*100 + "%";
+    document.getElementById("desafioMassaStatus").innerHTML = `${desafioMassa}/7`;
+    atualizarDisplay();
+}
+
+function openTab(tabId) { 
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); 
+    document.getElementById(tabId).classList.add('active'); 
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); 
+    event.target.classList.add('active'); 
+    if(tabId === 'perfil') atualizarGrafico();
+    if(tabId === 'aparelhos') carregarEquipamentos();
+}
+
+function initMoodButtons() { 
+    document.querySelectorAll(".mood-option").forEach(opt => { 
+        opt.addEventListener("click", () => { 
+            let mood = opt.dataset.mood; 
+            currentMood = mood; 
+            document.querySelectorAll(".mood-option").forEach(o=>o.classList.remove("selected")); 
+            opt.classList.add("selected"); 
+            document.getElementById("moodMessage").innerHTML = `🎯 Humor: ${mood} - Bônus ${getMoodBonus()}x`; 
+        }); 
+    }); 
+    document.getElementById("closeAlertBtn")?.addEventListener("click", () => document.getElementById("alertBanner").classList.add("hidden")); 
+}
+
+let isDark = true;
+document.getElementById("skinToggleBtn")?.addEventListener("click", () => { isDark = !isDark; if(isDark) { document.body.classList.remove('light-theme'); document.getElementById("skinToggleBtn").innerHTML = "🌙"; } else { document.body.classList.add('light-theme'); document.getElementById("skinToggleBtn").innerHTML = "☀️"; } localStorage.setItem('theme', isDark ? 'dark' : 'light'); });
+function loadTheme() { const theme = localStorage.getItem('theme'); if(theme === 'light') { isDark = false; document.body.classList.add('light-theme'); document.getElementById("skinToggleBtn").innerHTML = "☀️"; } }
+loadTheme();
+
+function updateClock() { document.getElementById("clock").innerHTML = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); }
+setInterval(updateClock, 1000); updateClock();
+
+const frases = ["💪 Bora treinar!", "🥷 Disciplina é a chave!", "🔥 Evolução diária!", "⚡ Você consegue!"];
+setInterval(() => { document.getElementById("motivationalQuote").innerHTML = `✨ "${frases[Math.floor(Math.random()*frases.length)]}" ✨`; }, 30000);
+
+// ONBOARDING
+const questions = [
+    { id:"nome", text:"👤 Seu nome?", type:"text" }, { id:"idade", text:"📅 Idade:", type:"number" }, { id:"sexo", text:"⚧ Sexo:", type:"radio", options:["Masculino","Feminino"] },
+    { id:"altura", text:"📏 Altura (cm):", type:"number" }, { id:"peso", text:"⚖️ Peso (kg):", type:"number" }, { id:"objetivo", text:"🎯 Objetivo:", type:"select", options:["Emagrecimento","Ganho de massa","Definição"] }
+];
+let onboardingAnswers={}, currentQ=0;
+function renderOnboarding() {
+    const c=document.getElementById("onboardingForm"); if(!c) return;
+    const q=questions[currentQ]; let h=`<div class="question-card"><div class="question-title">${q.text}</div>`;
+    if(q.type==="text"||q.type==="number") h+=`<input type="${q.type}" id="q_${q.id}">`;
+    else if(q.type==="radio"){ h+=`<div class="radio-group">`; q.options.forEach(opt=>h+=`<label class="radio-label"><input type="radio" name="q_${q.id}" value="${opt}"> ${opt}</label>`); h+=`</div>`; }
+    else if(q.type==="select"){ h+=`<select id="q_${q.id}">`; q.options.forEach(opt=>h+=`<option value="${opt}">${opt}</option>`); h+=`</select>`; }
+    h+=`<div style="display:flex; gap:12px; margin-top:16px;">${currentQ>0?'<button id="prevBtn" style="background:var(--bg-card);">◀ Voltar</button>':''}<button id="nextBtn" style="flex:1;">${currentQ===questions.length-1?'🚀 FINALIZAR':'Próximo ▶'}</button></div></div>`;
+    c.innerHTML=h;
+    document.getElementById("onboardingProgress").style.width=((currentQ+1)/questions.length)*100+"%";
+    document.getElementById("nextBtn").onclick=()=>saveAndNext();
+    if(document.getElementById("prevBtn")) document.getElementById("prevBtn").onclick=()=>{ if(currentQ>0){ currentQ--; renderOnboarding(); } };
+}
+function saveAndNext() {
+    const q=questions[currentQ]; let v="";
+    if(q.type==="radio"){ let s=document.querySelector(`input[name="q_${q.id}"]:checked`); v=s?s.value:""; }
+    else{ let i=document.getElementById(`q_${q.id}`); if(i) v=i.value; }
+    if(!v){ alert("Responda esta pergunta!"); return; }
+    onboardingAnswers[q.id]=v;
+    if(currentQ<questions.length-1){ currentQ++; renderOnboarding(); }
+    else finalizeOnboarding();
+}
+function finalizeOnboarding(){
+    userName = onboardingAnswers.nome || "Ninja";
+    if(onboardingAnswers.peso) pontos += 50;
+    salvarDados();
+    document.getElementById("onboardingScreen").style.display="none";
+    document.getElementById("appContainer").style.display="block";
+    carregarDados();
+    initMoodButtons();
+    carregarEquipamentos();
+    atualizarDisplay();
+}
+renderOnboarding();
+</script>
+</body>
+</html>
